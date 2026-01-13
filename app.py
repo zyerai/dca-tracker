@@ -1,6 +1,12 @@
 """
 定投记录本
 DCA (Dollar Cost Averaging) Tracker - 追踪定投，记录成长！
+
+Copyright (c) 2025 ZYER
+All rights reserved.
+
+Author: ZYER
+GitHub: https://github.com/zyerai
 """
 
 import sqlite3

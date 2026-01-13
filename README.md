@@ -1,3 +1,5 @@
+![Made by ZYER](https://img.shields.io/badge/Made%20by-ZYER-blue?style=for-the-badge&logo=github)
+
 # 💰 定投记录本
 
 一个简单实用的定投(DCA - Dollar Cost Averaging)管理工具，帮助你追踪定投计划、记录投资历史、计算平均成本。
@@ -180,4 +182,15 @@ dca-tracker/
 
 ---
 
-**定投改变命运！💪📈**
+## Author
+
+**ZYER** - AI撸毛新手 | 预测市场日记 | Vibe coding | 不擅长但能做好 | 执行力 | 定投 | 跑步 | 读书 | 学英语 | WAGMI | GM
+
+- GitHub: [zyerai](https://github.com/zyerai)
+- Email: zyerai@gmail.com
+
+---
+
+*WAGMI | GM | 定投继续 | 学习继续*
+
+Made with ❤️ by ZYER

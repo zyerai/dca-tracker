@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard">
+    <!-- 统计卡片 -->
+    <div class="stats-cards">
+        <div class="stat-card blue">
+            <div class="stat-icon">📊</div>
+            <div class="stat-content">
+                <div class="stat-label">定投计划</div>
+                <div class="stat-value">{{ total_plans }}</div>
+            </div>
+        </div>
+
+        <div class="stat-card orange">
+            <div class="stat-icon">💵</div>
+            <div class="stat-content">
+                <div class="stat-label">累计投入</div>
+                <div class="stat-value">{{ format_currency(total_invested) }}</div>
+            </div>
+        </div>
+
+        <div class="stat-card green">
+            <div class="stat-icon">🎯</div>
+            <div class="stat-content">
+                <div class="stat-label">坚持定投</div>
+                <div class="stat-value">改变命运</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 计划列表 -->
+    <div class="section-header">
+        <h2>我的定投计划</h2>
+    </div>
+
+    {% if plans|length == 0 %}
+    <div class="empty-state">
+        <div class="empty-icon">💰</div>
+        <h3>还没有定投计划</h3>
+        <p>开始你的定投之旅，让时间成为你的朋友</p>
+        <a href="{{ url_for('add_plan') }}" class="btn-primary">创建第一个计划</a>
+    </div>
+    {% else %}
+
+    <div class="plan-list">
+        {% for plan in plans %}
+        <div class="plan-card">
+            <div class="plan-header">
+                <h3>
+                    <a href="{{ url_for('plan_detail', plan_id=plan.id) }}">
+                        {{ plan.name }}
+                    </a>
+                </h3>
+                <span class="badge {{ plan.status }}">{{ plan.status }}</span>
+            </div>
+
+            <div class="plan-info">
+                <div class="info-item">
+                    <span class="label">代号:</span>
+                    <span class="value">{{ plan.symbol }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">频率:</span>
+                    <span class="value">{{ plan.frequency|frequency_label }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">定投次数:</span>
+                    <span class="value">{{ plan.investment_count }} 次</span>
+                </div>
+            </div>
+
+            <div class="plan-metrics">
+                <div class="metric">
+                    <span class="metric-label">累计投入</span>
+                    <span class="metric-value">{{ format_currency(plan.total_invested) }}</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">持有数量</span>
+                    <span class="metric-value">{{ format_number(plan.total_quantity) }} {{ plan.symbol }}</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">平均成本</span>
+                    <span class="metric-value">${{ format_number(plan.avg_price) }}</span>
+                </div>
+            </div>
+
+            <div class="plan-actions">
+                <a href="{{ url_for('plan_detail', plan_id=plan.id) }}" class="btn-view">查看详情</a>
+                <a href="{{ url_for('edit_plan', plan_id=plan.id) }}" class="btn-edit">编辑</a>
+                <form method="POST" action="{{ url_for('delete_plan', plan_id=plan.id) }}"
+                      onsubmit="return confirmDelete('确定要删除定投计划《{{ plan.name }}》吗？所有记录也会被删除！')"
+                      style="display: inline;">
+                    <button type="submit" class="btn-delete">删除</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function confirmDelete(message) {
+    return confirm(message || '确定要删除吗？此操作不可恢复！');
+}
+</script>
+{% endblock %}

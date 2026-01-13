@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}编辑计划 - {{ plan.name }}{% endblock %}
+
+{% block content %}
+<div class="form-page">
+    <a href="{{ url_for('plan_detail', plan_id=plan.id) }}" class="btn-back">← 返回详情</a>
+
+    <div class="form-container">
+        <h1>编辑计划</h1>
+
+        <form method="POST" class="plan-form">
+            <div class="form-group">
+                <label for="name">计划名称 *</label>
+                <input type="text" id="name" name="name" required value="{{ plan.name }}">
+            </div>
+
+            <div class="form-group">
+                <label for="symbol">代号 (币种) *</label>
+                <input type="text" id="symbol" name="symbol" required value="{{ plan.symbol }}">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="target_amount">目标金额 (USD)</label>
+                    <input type="number" step="0.01" id="target_amount" name="target_amount"
+                           value="{{ plan.target_amount or '' }}" placeholder="如: 10000">
+                </div>
+                <div class="form-group">
+                    <label for="frequency">定投频率</label>
+                    <select id="frequency" name="frequency">
+                        <option value="daily" {% if plan.frequency == 'daily' %}selected{% endif %}>每日</option>
+                        <option value="weekly" {% if plan.frequency == 'weekly' %}selected{% endif %}>每周</option>
+                        <option value="monthly" {% if plan.frequency == 'monthly' %}selected{% endif %}>每月</option>
+                        <option value="biweekly" {% if plan.frequency == 'biweekly' %}selected{% endif %}>每两周</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="status">状态</label>
+                <select id="status" name="status">
+                    <option value="active" {% if plan.status == 'active' %}selected{% endif %}>进行中</option>
+                    <option value="paused" {% if plan.status == 'paused' %}selected{% endif %}>暂停</option>
+                    <option value="completed" {% if plan.status == 'completed' %}selected{% endif %}>已完成</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="notes">备注</label>
+                <textarea id="notes" name="notes" rows="4">{{ plan.notes or '' }}</textarea>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-primary">保存修改</button>
+                <a href="{{ url_for('plan_detail', plan_id=plan.id) }}" class="btn-secondary">取消</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

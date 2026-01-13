@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}定投计算器 - 定投记录本{% endblock %}
+
+{% block content %}
+<div class="calculator-page">
+    <h1>🧮 定投计算器</h1>
+    <p class="subtitle">规划你的定投，预见未来收益</p>
+
+    <div class="calculator-container">
+        <div class="calculator-form">
+            <h2>计算参数</h2>
+
+            <div class="form-group">
+                <label for="monthly_amount">每月定投金额 (USD) *</label>
+                <input type="number" id="monthly_amount" value="100" min="1" step="1">
+            </div>
+
+            <div class="form-group">
+                <label for="duration_months">定投时长 (月) *</label>
+                <input type="number" id="duration_months" value="12" min="1" max="360" step="1">
+            </div>
+
+            <div class="form-group">
+                <label for="expected_return">预期年化收益率 (%) *</label>
+                <input type="number" id="expected_return" value="10" min="-100" max="1000" step="0.1">
+                <small class="hint">BTC历史年化约100-200%，保守估计可填10-20%</small>
+            </div>
+
+            <button onclick="calculate()" class="btn-primary">开始计算</button>
+        </div>
+
+        <div id="results" class="calculator-results" style="display: none;">
+            <h2>计算结果</h2>
+
+            <div class="result-item">
+                <div class="result-label">累计投入</div>
+                <div class="result-value" id="total_invested">$0.00</div>
+            </div>
+
+            <div class="result-item">
+                <div class="result-label">期末价值</div>
+                <div class="result-value highlight" id="final_value">$0.00</div>
+            </div>
+
+            <div class="result-item">
+                <div class="result-label">投资收益</div>
+                <div class="result-value {{ 'profit' if profit > 0 else 'loss' }}" id="profit">$0.00</div>
+            </div>
+
+            <div class="result-item">
+                <div class="result-label">投资回报率 (ROI)</div>
+                <div class="result-value" id="roi">0%</div>
+            </div>
+
+            <div class="result-explanation">
+                <p id="explanation"></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="tips">
+        <h3>💡 定投小贴士</h3>
+        <ul>
+            <li><strong>长期持有</strong>: 定投需要时间，建议至少3-5年</li>
+            <li><strong>固定金额</strong>: 每月固定时间投入相同金额，平摊成本</li>
+            <li><strong>保持耐心</strong>: 市场波动是正常的，坚持定投</li>
+            <li><strong>复利效应</strong>: 时间越长，复利效应越明显</li>
+            <li><strong>定期复盘</strong>: 每半年回顾一次，根据情况调整</li>
+        </ul>
+    </div>
+</div>
+
+<script>
+let profit = 0;
+
+function calculate() {
+    const monthlyAmount = parseFloat(document.getElementById('monthly_amount').value);
+    const durationMonths = parseInt(document.getElementById('duration_months').value);
+    const expectedReturn = parseFloat(document.getElementById('expected_return').value);
+
+    if (!monthlyAmount || !durationMonths || isNaN(expectedReturn)) {
+        alert('请填写所有字段');
+        return;
+    }
+
+    fetch('/api/calculate', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            monthly_amount: monthlyAmount,
+            duration_months: durationMonths,
+            expected_return: expectedReturn
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        profit = data.profit;
+
+        document.getElementById('total_invested').textContent = '$' + data.total_invested.toLocaleString();
+        document.getElementById('final_value').textContent = '$' + data.final_value.toLocaleString();
+        document.getElementById('profit').textContent = '$' + data.profit.toLocaleString();
+        document.getElementById('roi').textContent = data.roi + '%';
+
+        const profitClass = data.profit >= 0 ? 'profit' : 'loss';
+        document.getElementById('profit').className = 'result-value ' + profitClass;
+
+        // 生成解释
+        const years = (durationMonths / 12).toFixed(1);
+        const explanation = `如果你每月定投 $${monthlyAmount}，持续 ${durationMonths} 个月（${years} 年），预期年化收益率 ${expectedReturn}%，${durationMonths} 个月后你的投资组合价值将达到 $${data.final_value.toLocaleString()}，其中收益 $${Math.abs(data.profit).toLocaleString()}。`;
+        document.getElementById('explanation').textContent = explanation;
+
+        document.getElementById('results').style.display = 'block';
+        document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+    })
+    .catch(error => {
+        console.error('计算失败:', error);
+        alert('计算失败，请重试');
+    });
+}
+
+// 页面加载时自动计算一次
+document.addEventListener('DOMContentLoaded', function() {
+    calculate();
+});
+</script>
+{% endblock %}

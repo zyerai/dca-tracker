@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}添加计划 - 定投记录本{% endblock %}
+
+{% block content %}
+<div class="form-page">
+    <a href="{{ url_for('index') }}" class="btn-back">← 返回列表</a>
+
+    <div class="form-container">
+        <h1>创建定投计划</h1>
+
+        <form method="POST" class="plan-form">
+            <div class="form-group">
+                <label for="name">计划名称 *</label>
+                <input type="text" id="name" name="name" required placeholder="如: 比特币定投、以太坊定投">
+            </div>
+
+            <div class="form-group">
+                <label for="symbol">代号 (币种) *</label>
+                <input type="text" id="symbol" name="symbol" required placeholder="如: BTC, ETH, SOL">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="target_amount">目标金额 (USD, 可选)</label>
+                    <input type="number" step="0.01" id="target_amount" name="target_amount" placeholder="如: 10000">
+                </div>
+                <div class="form-group">
+                    <label for="frequency">定投频率</label>
+                    <select id="frequency" name="frequency">
+                        <option value="daily">每日</option>
+                        <option value="weekly">每周</option>
+                        <option value="monthly" selected>每月</option>
+                        <option value="biweekly">每两周</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="notes">备注 (可选)</label>
+                <textarea id="notes" name="notes" rows="4" placeholder="记录定投策略、目标等..."></textarea>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-primary">创建计划</button>
+                <a href="{{ url_for('index') }}" class="btn-secondary">取消</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
